@@ -1,6 +1,8 @@
 # M5-SalaryCat
 
-Arduino sketch for M5Stack Cardputer ADV. It shows a full-color Salary Cat animation forever after boot.
+Display a full-color Salary Cat animation on the built-in screen of an M5Stack Cardputer ADV.
+
+The project stores the source animation as a GIF and converts it into an RGB565 `PROGMEM` header for use with the Arduino `M5Cardputer` library.
 
 ## Hardware
 
@@ -11,7 +13,13 @@ Arduino sketch for M5Stack Cardputer ADV. It shows a full-color Salary Cat anima
 
 The sketch uses the `M5Cardputer` library, so these LCD pins are initialized by the board library.
 
-## Arduino IDE
+## Requirements
+
+- Arduino IDE 2.x or Arduino CLI
+- ESP32 board package
+- `M5Cardputer` Arduino library
+
+## Build With Arduino IDE
 
 1. Install the ESP32 board package.
 2. Install the `M5Cardputer` library from Library Manager.
@@ -21,24 +29,36 @@ The sketch uses the `M5Cardputer` library, so these LCD pins are initialized by 
 
 ## Arduino CLI
 
-Example compile command:
+Compile:
 
 ```powershell
-arduino-cli --config-file D:\Projects\M5-SalaryCat\arduino-cli.yaml compile --fqbn "esp32:esp32:m5stack_cardputer:FlashSize=8M,PartitionScheme=default_8MB" D:\Projects\M5-SalaryCat
+arduino-cli --config-file .\arduino-cli.yaml compile --fqbn "esp32:esp32:m5stack_cardputer:FlashSize=8M,PartitionScheme=default_8MB" .
 ```
 
-If your installed ESP32 package exposes a dedicated Cardputer ADV FQBN, use that instead.
+Upload, replacing `COM9` with the detected device port:
+
+```powershell
+arduino-cli --config-file .\arduino-cli.yaml upload -p COM9 --fqbn "esp32:esp32:m5stack_cardputer:FlashSize=8M,PartitionScheme=default_8MB" .
+```
+
+The `FlashSize=8M` and `PartitionScheme=default_8MB` options are used because the full-color animation header is larger than the default 1.2 MB application partition.
 
 ## Regenerate Animation Header
 
-The GIF source lives in `assets/jumping.gif`. Regenerate `salary_cat_animation.h` with:
+The animation source is `assets/jumping.gif`. Regenerate `salary_cat_animation.h` after changing the GIF:
 
 ```powershell
 python .\tools\gif_to_rgb565_header.py .\assets\jumping.gif -o .\salary_cat_animation.h --size 124 --symbol SALARY_CAT
 ```
 
-## Asset Source
+The generated header is committed so the sketch can be built without running the converter first.
 
-Animation source: `Lumi-arta/desktop_cat/gifs/jumping.gif`.
+## Credits And Usage
 
-That repository does not currently declare a clear open-source license. This is fine for a personal device build, but check permission before redistributing the converted frame header.
+The included animation is converted from `Lumi-arta/desktop_cat/gifs/jumping.gif`.
+
+Salary Cat / Yuexin Miao (`月薪喵`) is a third-party character/sticker IP. Public reposts and derivative listings describe the character as attribution-required and non-commercial; one derivative listing marks the work as `BY-NC` and notes that the original author declared commercial use forbidden. This repository is intended for personal, non-commercial use only. Do not sell hardware, firmware, stickers, files, or other derivatives containing this character without permission from the rights holder.
+
+- https://www.douyin.com/shipin/7644740477803038729
+- https://3dgo.app/models/makerworld/2867102
+- https://github.com/Lumi-arta/desktop_cat/blob/main/gifs/jumping.gif
